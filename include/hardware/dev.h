@@ -25,4 +25,5 @@ const HardwareProfile hardwareProfile = {
     },
     .umidificador = {.onPin = 255}, // Sem
     .mic = {.sckPin = 255},
+    .servos = {255},
 };

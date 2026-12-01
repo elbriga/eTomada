@@ -8,6 +8,7 @@
 #include "botao.h"
 #include "umidificador.h"
 #include "mic.h"
+#include "servo-hw.h"
 #include "tipoRecurso.h"
 #include "eventos.h"
 #include "led.h"
@@ -25,6 +26,7 @@ struct Recurso
     Umidificador *umid;
     Microfone *mic;
     LedRGB *led;
+    ServoET *servo;
   };
 };
 

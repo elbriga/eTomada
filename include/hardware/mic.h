@@ -25,4 +25,5 @@ const HardwareProfile hardwareProfile = {
         .wsPin = 6,
         .sdPin = 5,
     },
+    .servos = {255},
 };

@@ -21,4 +21,5 @@ const HardwareProfile hardwareProfile = {
         .fanPin = 3,
     }, // Ativando umid com fan
     .mic = {.sckPin = 255},
+    .servos = {255},
 };

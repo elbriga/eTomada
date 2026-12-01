@@ -2,7 +2,7 @@
 #include <esp_task_wdt.h>
 #include <ArduinoJson.h>
 
-#define ETOMADA_VERSAO "4.0.4"
+#define ETOMADA_VERSAO "4.0.6"
 // 1.3.19 - Rede 10 com log server, mac no mDNS,
 // 1.3.20 - endpoint de UPLOAD de Firmware
 // 1.3.21 - sensor de corrent com task propria
@@ -26,6 +26,7 @@
 // 4.0.1  - Add recurso MIC
 // 4.0.3  - uptime em segundos sem overflow
 // 4.0.4  - Novo recurso LEDRGB e removido __ALERTA__
+// 4.0.5  - Add Servos
 
 #include "eTomada.h"
 #include "server.h"
@@ -92,6 +93,7 @@ void eTomadaInit()
   sensoresInit();
   botoesInit();
   micInit();
+  servosInit();
 
   eTomadaLoadConfig();
 }

@@ -3,6 +3,7 @@
 #include "rele.h"
 #include "sensor.h"
 #include "botao.h"
+#include "servo-hw.h"
 
 typedef struct
 {
@@ -44,6 +45,11 @@ typedef struct
 
 typedef struct
 {
+    int pino;
+} ServoHW;
+
+typedef struct
+{
     const char *modelo; // Modelo do eTomada - config de reles, sensores e botoes
     const char *board;  // board do esp
     LedHW led;
@@ -52,6 +58,7 @@ typedef struct
     BotaoHW botoes[MAX_BOTOES];
     UmidificadorHW umidificador; // se onPin != 255 && umidPin != 255 => eTomada Umidificador!
     MicHW mic;                   // se sckPin != 255 => MIC!
+    ServoHW servos[MAX_SERVOS_ET];
 } HardwareProfile;
 
 #ifdef HW_LOLIN
@@ -70,6 +77,8 @@ typedef struct
 #include "hardware/tela.h"
 #elif defined(HW_GROW)
 #include "hardware/grow.h"
+#elif defined(HW_GOPRO)
+#include "hardware/gopro.h"
 #else
 #error "Nenhum Hardware Profile definido."
 #endif

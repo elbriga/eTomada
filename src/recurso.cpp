@@ -28,8 +28,9 @@ void recursosInit()
   int totRelesLocais = relesGetCount();
   int totSensoresLocais = sensoresGetCount();
   int totBotoesLocais = botoesGetCount();
+  int totServosLocais = servosGetCount();
 
-  totRecursos = totRelesLocais + totSensoresLocais + totBotoesLocais +
+  totRecursos = totRelesLocais + totSensoresLocais + totBotoesLocais + totServosLocais +
                 (umidificadorAtivo() ? 1 : 0) + (micAtivo() ? 1 : 0) + (ledEhRGB() ? 1 : 0);
 
   if (recursos)
@@ -66,6 +67,13 @@ void recursosInit()
     String id = "B" + String(b);
     Recurso *recurso = recursoAdd(prefs, RECURSO_BOTAO, id.c_str());
     recurso->botao = botaoGet(b);
+  }
+
+  for (int s = 1; s <= totServosLocais; s++)
+  {
+    String id = "V" + String(s);
+    Recurso *recurso = recursoAdd(prefs, RECURSO_SERVO, id.c_str());
+    recurso->servo = servoGet(s);
   }
 
   if (umidificadorAtivo())
@@ -163,9 +171,10 @@ bool recursoSetFromJSON(uint8_t *json, String &recursoIDOut, String &msgOut, boo
 
 bool recursoSetLocalLocked(Recurso *recurso, String estado, String &msgOut)
 {
-  if (recurso->tipo != RECURSO_RELE && recurso->tipo != RECURSO_UMIDIFICADOR && recurso->tipo != RECURSO_LEDRGB)
+  if (recurso->tipo != RECURSO_RELE && recurso->tipo != RECURSO_UMIDIFICADOR &&
+      recurso->tipo != RECURSO_LEDRGB && recurso->tipo != RECURSO_SERVO)
   {
-    msgOut = "Erro recursoSetLocalLocked: Recurso nao eh RELE nem UMID nem LEDRGB";
+    msgOut = "Erro recursoSetLocalLocked: Recurso nao eh RELE nem UMID nem LEDRGB nem SERVO";
     return false;
   }
 
@@ -199,6 +208,19 @@ bool recursoSetLocalLocked(Recurso *recurso, String estado, String &msgOut)
     case RECURSO_LEDRGB:
       ret = ledSetAnim(estado == "ON" ? LED_ANIM_ALARM : LED_ANIM_OFF, 0, &msgOut);
       break;
+
+    case RECURSO_SERVO:
+    {
+      int segundos = estado.toInt();
+      if (segundos < 1 || segundos > 8)
+      {
+        msgOut = "recursoSetLocalLocked: SERVO segundos invalido [" + String(segundos) + "]";
+        return false;
+      }
+
+      ret = servoPress(recurso, segundos, msgOut);
+    }
+    break;
     }
   }
 
@@ -226,9 +248,10 @@ bool recursoSet(const char *recursoID, String estado, String &msgOut, bool envia
       return false;
     }
 
-    if (recurso->tipo != RECURSO_RELE && recurso->tipo != RECURSO_UMIDIFICADOR && recurso->tipo != RECURSO_LEDRGB)
+    if (recurso->tipo != RECURSO_RELE && recurso->tipo != RECURSO_UMIDIFICADOR &&
+        recurso->tipo != RECURSO_LEDRGB && recurso->tipo != RECURSO_SERVO)
     {
-      msgOut = "recursoSet: Recurso nao eh RELE nem UMID nem LEDRGB";
+      msgOut = "recursoSet: Recurso nao eh RELE nem UMID nem LEDRGB nem SERVO";
       return false;
     }
 
@@ -270,7 +293,7 @@ bool recursoSet(const char *recursoID, String estado, String &msgOut, bool envia
     {
       eventoPost(EVENTO_VALOR_MUDOU, recursoID, true, true);
       if (enviaToggle)
-        eventoPost(EVENTO_TOGGLE, recursoID, false, false); // RELES: Nao envia atualizacoes, mas serve para as regras
+        eventoPost(EVENTO_TOGGLE, recursoID, false, true); // RELES: Nao envia atualizacoes SSE, mas serve para as regras LOCAIS e GLOBAIS
     }
   }
 
@@ -338,6 +361,8 @@ const char *recursoGetTipoStr(TipoRecurso tipo)
     return "MICROFONE";
   case RECURSO_LEDRGB:
     return "LEDRGB";
+  case RECURSO_SERVO:
+    return "SERVO";
   default:
     return "TIPORECURSODESCONHECIDO";
   }
@@ -359,6 +384,8 @@ char recursoGetTipoLetra(TipoRecurso tipo)
     return 'M';
   case RECURSO_LEDRGB:
     return 'L';
+  case RECURSO_SERVO:
+    return 'V';
   default:
     return '0';
   }
@@ -378,6 +405,8 @@ TipoRecurso recursoGetTipoFromStr(String tipoStr)
     return RECURSO_MICROFONE;
   if (tipoStr == "LEDRGB")
     return RECURSO_LEDRGB;
+  if (tipoStr == "SERVO")
+    return RECURSO_SERVO;
 
   return RECURSO_INVALIDO;
 }
@@ -415,6 +444,10 @@ JsonDocument recursoGetJSONDoc(Recurso *r)
 
   case RECURSO_LEDRGB:
     doc["device"] = ledGetJSONDoc(r, true);
+    break;
+
+  case RECURSO_SERVO:
+    doc["device"] = servoGetJSONDoc(r, true);
     break;
 
   default:
@@ -465,6 +498,9 @@ String recursoGetJSONEvento(const char *recursoID, TipoEvento tipoEvento)
       break;
     case RECURSO_MICROFONE:
       device["ativou"] = "TODO!";
+      break;
+    case RECURSO_SERVO:
+      device["posicao"] = r->servo->posicao;
       break;
     }
 
@@ -547,6 +583,9 @@ int recursoGetValor(Recurso *r)
 
   case RECURSO_LEDRGB:
     return r->led->anim;
+
+  case RECURSO_SERVO:
+    return r->servo->posicao;
 
   default:
     return -999;

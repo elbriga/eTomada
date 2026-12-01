@@ -21,4 +21,5 @@ const HardwareProfile hardwareProfile = {
         .fanPin = 255,
     }, // Ativando Umidificador sem FAN
     .mic = {.sckPin = 255},
+    .servos = {255},
 };
