@@ -108,9 +108,7 @@ void apiSetRecurso(AsyncWebServerRequest *request, uint8_t *data, size_t len, si
   {
     String recursoID, msg;
 
-    if (!recursoSetFromJSON(
-            (uint8_t *)request->_tempObject,
-            recursoID, msg, !fromServer))
+    if (!recursoSetFromJSON((uint8_t *)request->_tempObject, recursoID, msg))
       logaM(LOG_AVISO, "apiSetRecurso > [%s]", msg.c_str());
 
     if (fromServer)
@@ -206,7 +204,7 @@ void apiSetRecurso(AsyncWebServerRequest *request, uint8_t *data, size_t len, si
     if (!recurso)
       msg = "Recurso inexistente";
     else
-      ok = recursoSet(id.c_str(), estado, msg, !fromServer);
+      ok = recursoSet(id.c_str(), estado, msg);
 
     JsonObject resultado = resultados.add<JsonObject>();
     resultado["id"] = id;
