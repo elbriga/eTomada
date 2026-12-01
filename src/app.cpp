@@ -192,6 +192,7 @@ void appLoop()
   static int lastHour = -1;
   static int wifiFora = 0;
   static int lastMsgDBM = -(60 * 60 * 1000); // MSG a cada 1h
+  static bool reconectarWifi333 = true;
 
   esp_task_wdt_reset(); // alimenta o watchdog
 
@@ -302,6 +303,14 @@ void appLoop()
       else
       {
         wifiFora = 0;
+
+        // Reconectar o WiFi após 5 minutos
+        //  \ para falta de energia, esperar o wifi mesh estabilizar
+        if (reconectarWifi333 && millis() > 300 * 1000)
+        {
+          WiFiConnect();
+          reconectarWifi333 = false;
+        }
       }
 
       // Sync NTP
